@@ -1,7 +1,7 @@
 # 地理遊び｜最新引継ぎ
 
 更新: 2026-12-14 / 第5世代開発室（101.5）
-現在: Phase 5 / ゲーム v0.53
+現在: Phase 5 / ゲーム v0.54
 
 公開対象はパズル・図鑑・土地ガチャ・詰め放題の4つ。比較室と平成の大合併は一時非公開。
 
@@ -18,7 +18,7 @@
 
 - リポジトリ: https://github.com/dunsirigao-crypto/kyoto-ward-puzzle
 - 試遊版: https://dunsirigao-crypto.github.io/kyoto-ward-puzzle/dex/
-- v0.53実装: mainのdex/index.htmlとdex/v053-app.jsを参照。v0.52以前は旧版として保持。旧v0.36基準コミット: 2751667eee2976da39261fa0bc64a8f98a823680（2026-12-14 00:14 JST）
+- v0.54実装: mainのdex/index.htmlとdex/v054-app.jsを参照。v0.53以前は旧版として保持。旧v0.36基準コミット: 2751667eee2976da39261fa0bc64a8f98a823680（2026-12-14 00:14 JST）
 - 旧v0.36デプロイ成功: https://github.com/dunsirigao-crypto/kyoto-ward-puzzle/actions/runs/49126444565
 - v0.37で公開範囲を縮小。非公開機能のDOM・ロジックは保持。公開リポジトリのためアクセス制御や機密化ではなく通常UIでの提供停止。
 - 収録数: 30パズル・529収集対象地域（都道府県別10府県、政令指定都市20作品）。7府県259市町村追加。新規地域はパズル・図鑑・ガチャ、統計未結合のため詰め放題は対象外。兵庫・和歌山のExpertはv0.41で対応（実機未検証）。比較室・大合併は非公開。
@@ -28,8 +28,9 @@
 
 | パス | 用途 |
 | --- | --- |
-| dex/index.html | 最新画面・CSS・起動、v053-app.jsを読み込む |
-| dex/v053-app.js | 最新ゲーム・図鑑・攻略・比較・保存処理 |
+| dex/index.html | 最新画面・CSS・起動、v054-app.jsを読み込む |
+| dex/v054-app.js | 最新ゲーム・図鑑・攻略・比較・保存処理 |
+| dex/v053-app.js | 旧版（保護対象） |
 | dex/v052-app.js | 旧版（保護対象） |
 | dex/v051-app.js | 旧版（保護対象） |
 | dex/v050-app.js | 旧版（保護対象） |
@@ -170,3 +171,9 @@ HTMLのdata-release-hidden属性（計9箇所）で比較室・大合併の入�
 - 解放・旧記録・復元・LEVEL永続化の模擬検証とJS構文確認を実施。実ブラウザ・iPhone表示は未確認。
 
 旧v0.40のLEVEL単位難易度80%条件は歴史的記録であり、現行仕様ではない。旧未クリアの上位難易度は新条件で判定する。
+
+## v0.54 — 2026-12-14
+
+- NORMALクリアで同一作品の全対応難易度（HARD・EXPERTを含む）を解放。EASY未クリアでも可。EASYクリアでHARD解放、LEVEL解放のEASY80%条件、既存クリア・PERFECT・保存、一覧南京錠は維持。解放条件の案内を更新。旧版v053-app.jsを保持。
+- JS構文・作品別解放とLEVEL条件・既存記録の模擬検証を実施。実ブラウザ・iPhone表示は未確認。
+
