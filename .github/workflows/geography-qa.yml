@@ -18,11 +18,11 @@ jobs:
       - name: Browser dependency
         run: npm install --no-save --no-package-lock playwright@1.51.1
       - name: Install Chromium
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install chromium --only-shell
       - name: W1 regression
         run: node tools/qa-w1.cjs
       - name: Extended browser QA and performance
-        if: always()
+        if: success()
         run: |
           node tools/qa-browser.cjs
           BASELINE=1 node tools/qa-1017.cjs

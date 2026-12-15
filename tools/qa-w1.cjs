@@ -24,9 +24,12 @@ async function puzzles(page){
  for(const [id,n,code] of cases){
   const expert=special.includes(code),t=performance.now();
   await page.evaluate(({id,expert})=>qa.openGame(id,expert?'expert':'easy'),{id,expert});
+  console.log('testing',id,n);
+  await page.waitForFunction(id=>qa.frames.get(id)?.contentDocument?.querySelector('#tray .piece'),id,{timeout:6000}).catch(async e=>{
+   console.log('FAIL',await page.evaluate(id=>{const f=qa.frames.get(id),d=f?.contentDocument;return [id,!!f,d?.readyState,d?.body?.innerText.slice(0,210),d?.scripts.length,d?.querySelectorAll('.piece').length,typeof f?.contentWindow?.reset]},id));throw e});
   const iframe=page.locator('#frames iframe:not([hidden])');
   const f=await (await iframe.elementHandle()).contentFrame();
-  await f.waitForFunction(n=>document.querySelectorAll('#tray .piece').length===n,n,{timeout:12000});
+  assert.equal(await f.locator('#tray .piece').count(),n,id);
   const ms=Math.round(performance.now()-t);worst=Math.max(worst,ms);
   if(expert){
    const result=await f.evaluate(()=>{
@@ -119,12 +122,12 @@ async function main(){
   await ctx.route('**/*',r=>r.request().url().startsWith(url+'/')?r.continue():r.abort());
   await ctx.addInitScript(({key,fixture})=>{
    let seed=4711;Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
-   if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(fixture));
+   if(window===top&&!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(fixture));
   },{key,fixture});
   const page=await ctx.newPage();page.on('pageerror',e=>{console.error(e.message);errors.push(e.message)});
   await page.goto(url);await wait(page,'#overview');return page;
  }
- const page=await open();await checks(page);await puzzles(page);await page.context().close();
+ const page=await open();await puzzles(page);await page.reload();await wait(page,'#overview');await checks(page);await page.context().close();
  const m=await open(true);await m.tap('#menuPuzzle');await wait(m,'#home');
  await m.locator('.game-card:not(.campaign-locked) .campaign-card-main').first().tap();
  await m.frameLocator('#frames iframe:not([hidden])').locator('#tray .piece').first().tap();
