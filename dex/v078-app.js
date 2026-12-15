@@ -604,7 +604,43 @@ $('closeDetail').onclick=()=>$('detail').close();$('detail').addEventListener('c
    const target=[...$('collection').querySelectorAll('[data-id]')].find(b=>b.dataset.id===id);
    (target||$(view==='rank'?'rankTarget':'filter')).focus({preventScroll:true});
   }
- }});$('homeBtn').onclick=()=>go('overview');$('playBtn').onclick=$('menuPuzzle').onclick=()=>go('home');$('dexBtn').onclick=$('openDex').onclick=$('menuDex').onclick=()=>go('dex');$('gameSelect').onchange=e=>openGame(e.target.value);$('puzzleBack').onclick=returnFromPuzzle;function resetDexScroll(){const anchor=$('dexAnchor');const y=anchor.getBoundingClientRect().top;const target=window.scrollY+y;renderDex();if(y<46)window.scrollTo(0,Math.max(0,target-46)) }$('filter').onchange=$('sort').onchange=$('rankMetric').onchange=$('rankDirection').onchange=$('rankTarget').onchange=resetDexScroll;
+ }});$('homeBtn').onclick=()=>go('overview');$('playBtn').onclick=$('menuPuzzle').onclick=()=>go('home');$('dexBtn').onclick=$('openDex').onclick=$('menuDex').onclick=()=>go('dex');$('gameSelect').onchange=e=>openGame(e.target.value);
+// A drag in the child frame can suppress the next compatibility click.
+// Only complete a stationary, single-finger tap that ends on this button.
+function bindPuzzleBack(button){
+ let finger=null, lastTap=null;
+ function reset(){finger=null}
+ function same(t){return finger&&t&&t.identifier===finger.identifier&&
+  Math.hypot(t.clientX-finger.clientX,t.clientY-finger.clientY)<=10}
+ button.onclick=returnFromPuzzle;
+ document.addEventListener('touchstart',e=>{
+  reset();lastTap=null;
+  if(e.touches.length===1&&button.contains(e.target))finger=e.touches[0];
+ },{capture:true,passive:true});
+ button.addEventListener('touchmove',e=>{
+  if(e.touches.length!==1||!same(e.touches[0]))reset();
+ },{passive:true});
+ button.addEventListener('touchcancel',reset,{passive:true});
+ button.addEventListener('touchend',e=>{
+  const t=e.changedTouches[0];
+  const tap=!e.defaultPrevented&&!e.touches.length&&same(t);
+  reset();
+  if(!tap||current!=='play'||!button.contains(document.elementFromPoint(t.clientX,t.clientY)))return;
+  if(e.cancelable)e.preventDefault();
+  lastTap={x:t.clientX,y:t.clientY,until:performance.now()+650};
+  returnFromPuzzle();
+ },{passive:false});
+ // Some engines retarget a delayed click to the page revealed underneath.
+ // A new pointer sequence or keyboard activation is always independent.
+ document.addEventListener('pointerdown',()=>{lastTap=null},true);
+ document.addEventListener('click',e=>{
+  if(!lastTap||!e.detail||performance.now()>lastTap.until)return;
+  if(Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)>24)return;
+  lastTap=null;e.preventDefault();e.stopImmediatePropagation();
+ },true);
+}
+bindPuzzleBack($('puzzleBack'));
+function resetDexScroll(){const anchor=$('dexAnchor');const y=anchor.getBoundingClientRect().top;const target=window.scrollY+y;renderDex();if(y<46)window.scrollTo(0,Math.max(0,target-46)) }$('filter').onchange=$('sort').onchange=$('rankMetric').onchange=$('rankDirection').onchange=$('rankTarget').onchange=resetDexScroll;
 const homeCards=new Map();for(const g of D.games){const o=el('option','',name(g.scopeEntityId));o.value=g.id;$('gameSelect').append(o);const card=el('div','game-card');card.dataset.game=g.id;homeCards.set(g.id,card);$('games').append(card)}const homeEmpty=el('p','empty','該当する地域はありません。検索・地方・レベルの条件を変更してください。');homeEmpty.id='homeEmpty';homeEmpty.hidden=true;$('games').after(homeEmpty);setupRegionTools();for(const b of $('viewTabs').querySelectorAll('button'))b.onclick=()=>{view=b.dataset.view;resetDexScroll()};
 $('export').onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download='geography-collection-'+new Date().toISOString().slice(0,10)+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);$('backupStatus').textContent='書き出しを開始しました。'};$('import').onclick=()=>$('backupFile').click();$('backupFile').onchange=async e=>{try{const f=e.target.files[0];if(!f)return;if(f.size>5*1024*1024)throw Error('ファイルが大きすぎます');const incoming=normalize(JSON.parse(await f.text()));state=merge(state,incoming);save();progress();renderDex();$('backupStatus').textContent='記録を統合しました。重複する達成回数は多い方を採用します。'}catch(err){$('backupStatus').textContent='読み込み失敗：'+err.message}finally{e.target.value=''}};
 // Prevent native page zoom (including iOS Safari gesture events).
