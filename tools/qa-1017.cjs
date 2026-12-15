@@ -14,7 +14,7 @@ async function main(){
  assert.equal(await page.locator('#menuFound').textContent(),'5/1912');
  const state=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);assert(state.campaign.unlocks.includes('pref-5|easy')&&state.campaign.unlocks.includes('pref-4|easy'));
  await page.locator('#menuPuzzle').click();await wait(page,'#home');await page.locator('.game-card:not(.campaign-locked) .campaign-card-main').first().click();await wait(page,'#play');await page.locator('#frames iframe:not([hidden])').waitFor();await page.locator('#puzzleBack').click();await wait(page,'#home');
- await page.locator('#dexBtn').click();await wait(page,'#dex');await page.locator('#filter').selectOption('favorite');assert.equal(await page.locator('.tile').count(),2);
+ const dexStart=performance.now();await page.locator('#dexBtn').click();await wait(page,'#dex');metrics.firstListMs=Math.round(performance.now()-dexStart);await page.locator('#filter').selectOption('favorite');assert.equal(await page.locator('.tile').count(),2);
  await page.locator('[data-view="rank"]').click();await page.locator('.dex-rank-row').first().waitFor();assert.equal(await page.locator('.dex-ranking').count(),2);
  await page.locator('#rankMetric').selectOption('population');assert((await page.locator('.dex-rank-row').count())>0);
  await page.locator('.dex-stats summary').click();assert.equal(await page.locator('.dex-stats-group').count(),2);

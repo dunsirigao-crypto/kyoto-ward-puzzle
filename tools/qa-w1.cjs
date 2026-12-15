@@ -85,6 +85,17 @@ async function checks(page){
   await page.waitForFunction(()=>document.querySelector('#backupStatus').textContent.includes('失敗'));
   assert.equal(await page.evaluate(k=>localStorage.getItem(k),key),saved);
  }
+ await page.click('#dexLayers [data-layer="white"]');
+ const map=page.locator('.continuous-white-map');
+ await map.locator('path[aria-label^="京都府"]').first().press('Enter');
+ const kyoto=map.locator('g:nth-child(2) path[aria-label="京都市"]').first();
+ const north=map.locator('g:nth-child(3) path[aria-label="北区"]').first();
+ await kyoto.waitFor({state:'attached'});
+ if(!await north.isVisible()&&await kyoto.isVisible())await kyoto.press('Enter');
+ await north.press('Enter');
+ await page.locator('#detailBody button').filter({hasText:'京都市の詳細'}).click();
+ assert((await page.textContent('#detailTitle')).includes('京都市'));
+ await page.click('#closeDetail');
  await page.click('#homeBtn');await page.click('#menuMarket');
  const pk='geography-packing-v1',read=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),pk);
  const free=async(x,y)=>{const b=await page.locator('#bagCanvas').boundingBox();await page.mouse.click(b.x+x*b.width/320,b.y+y*b.height/300)};
@@ -150,6 +161,13 @@ async function main(){
  const m=await open(true);await m.tap('#menuPuzzle');await wait(m,'#home');
  await m.locator('.game-card:not(.campaign-locked) .campaign-card-main').first().tap();
  await m.frameLocator('#frames iframe:not([hidden])').locator('#tray .piece').first().tap();
+ if(engine==='chromium'){
+  const client=await m.context().newCDPSession(m),piece=m.frameLocator('#frames iframe:not([hidden])').locator('#tray .piece').first();
+  const b=await piece.boundingBox(),y=await m.evaluate(()=>scrollY);
+  const touch=(type,offset)=>client.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x:b.x+b.width/2,y:b.y+b.height/2-offset}]});
+  await touch('touchStart',0);for(let i=1;i<=8;i++)await touch('touchMove',i*12);await touch('touchEnd',0);
+  assert.equal(await m.evaluate(()=>scrollY),y,'drag scrolled host');await client.detach();
+ }
  await m.tap('#puzzleBack');await wait(m,'#home');
  assert(await m.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
  await m.addInitScript(()=>{Storage.prototype.setItem=function(){throw new DOMException('quota','QuotaExceededError')}});
