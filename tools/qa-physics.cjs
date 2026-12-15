@@ -25,3 +25,18 @@ for(let pass=0;pass<6;pass++){
  assert.deepEqual(bags[1],bags[0]);assert(bags[1].every(b=>[b.x,b.y,b.a,b.vx,b.vy,b.w].every(Number.isFinite)));
 }
 console.log('18 bodies, 120 steps, ms (v077/v078)',times,'median',times.map(x=>[...x].sort((a,b)=>a-b)[2]));
+
+if(process.argv.includes('--stress')){
+ // Simulate two minutes, shaking every two seconds, with no real player data.
+ const bags=[make().slice(0,6),make().slice(0,6)];
+ const steps=versions.map((engine,i)=>engine(bags[i]));
+ for(let cycle=0;cycle<60;cycle++){
+  for(const bag of bags)for(const [i,b] of bag.entries()){
+   b.vx+=(cycle%2?1:-1)*(20+i*3);b.vy-=55;b.w+=.5-i*.2;
+  }
+  for(let j=0;j<240;j++){steps[0]();steps[1]()}
+  assert.deepEqual(bags[0],bags[1]);
+  assert(bags[1].every(b=>[b.x,b.y,b.a,b.vx,b.vy,b.w].every(Number.isFinite)));
+ }
+ console.log('14400 steps x 2 versions, 60 shakes: identical finite states');
+}

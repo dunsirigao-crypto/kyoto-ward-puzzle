@@ -70,6 +70,10 @@ async function puzzles(page){
 
 async function checks(page){
  await page.click('#menuDex');
+ const last=page.locator('.tile').last();
+ await last.scrollIntoViewIfNeeded();
+ await last.locator('svg path').waitFor({state:'attached'});
+ await page.evaluate(()=>window.scrollTo(0,0));
  await page.fill('#dexQuery','カミギョウク');
  assert.equal(await page.locator('.tile').count(),1,'ward reading');
  await page.locator('.tile').press('Enter');await wait(page,'#detailTitle');
@@ -167,8 +171,11 @@ async function main(){
   const touch=(type,offset)=>client.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x:b.x+b.width/2,y:b.y+b.height/2-offset}]});
   await touch('touchStart',0);for(let i=1;i<=8;i++)await touch('touchMove',i*12);await touch('touchEnd',0);
   assert.equal(await m.evaluate(()=>scrollY),y,'drag scrolled host');await client.detach();
+  // Wait beyond the tray's 350 ms post-drag click suppression window before the next independent tap.
+  await m.waitForTimeout(450);
  }
- await m.tap('#puzzleBack');await wait(m,'#home');
+ await m.tap('#puzzleBack');await m.locator('#home').waitFor({state:'visible',timeout:4000}).catch(async e=>{
+  console.error('Return after drag',await m.evaluate(()=>[scrollY,document.activeElement?.id,document.querySelector('main:not([hidden])')?.id]));throw e});
  assert(await m.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
  await m.addInitScript(()=>{Storage.prototype.setItem=function(){throw new DOMException('quota','QuotaExceededError')}});
  await m.reload();await wait(m,'#overview');await m.tap('#menuMarket');await wait(m,'#packingWarning');

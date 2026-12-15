@@ -14,7 +14,7 @@ jobs:
         with:
           node-version: '22'
       - name: Data integrity
-        run: node tools/pack-base.cjs && node tools/qa-national.cjs && node tools/qa-parity.cjs && node tools/qa-expert.cjs && node tools/qa-physics.cjs
+        run: node tools/pack-base.cjs && node tools/qa-national.cjs && node tools/qa-parity.cjs && node tools/qa-expert.cjs && node tools/qa-physics.cjs --stress
       - name: Browser dependency
         run: npm install --no-save --no-package-lock playwright@1.51.1
       - name: Install Chromium
