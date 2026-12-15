@@ -1,0 +1,24 @@
+name: Isolated geography QA W1
+on:
+  push:
+    branches: [dev/w1-078-measure]
+permissions:
+  contents: read
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [memory, touch]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Browser dependency
+        run: npm install --no-save --no-package-lock playwright@1.51.1
+      - name: Install Chromium
+        run: npx playwright install chromium --only-shell
+      - run: node tools/qa-w1-probe.cjs ${{ matrix.kind }}
