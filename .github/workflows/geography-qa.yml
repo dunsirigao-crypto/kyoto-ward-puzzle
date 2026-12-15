@@ -19,8 +19,24 @@ jobs:
         run: npm install --no-save --no-package-lock playwright@1.51.1
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
+      - name: W1 regression
+        run: node tools/qa-w1.cjs
       - name: Extended browser QA and performance
+        if: always()
         run: |
           node tools/qa-browser.cjs
           BASELINE=1 node tools/qa-1017.cjs
           node tools/qa-1017.cjs
+  webkit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: npx playwright install --with-deps webkit
+      - run: ENGINE=webkit node tools/qa-w1.cjs
