@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        kind: [memory, touch]
+        kind: [memory, touch, map]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:

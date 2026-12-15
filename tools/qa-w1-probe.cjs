@@ -7,7 +7,15 @@ const server=http.createServer(async(req,res)=>{try{let file=path.resolve(root,'
  if(file.endsWith('v078-app.js')){
   let js=await fs.readFile(path.join(root,version==='old'?'v077-app.js':'v078-app.js'),'utf8');
   if(version==='eager')js=js.replace("lazyPath(canonical,'outline');","canonical.outline=path(canonical.outline);").replace("lazyPath(a,'d',b)","a.d=path(a.d);b.d=a.d").replace("lazyPath(r,'outline');","r.outline=path(r.outline);");
-  if(version==='bytes')js=js.replace('let packed=target[key],decoded;', 'let packed=Uint8Array.from(atob(target[key]),c=>c.charCodeAt(0)),decoded;').replace('const bytes=decode(s);','const bytes=typeof s==="string"?decode(s):s;').replace('const b=bytes.charCodeAt(i++);','const b=typeof bytes==="string"?bytes.charCodeAt(i++):bytes[i++];');
+  if(version==='tap')js=js.replace("$('puzzleBack').onclick=returnFromPuzzle;",`
+   const back=$('puzzleBack');back.onclick=returnFromPuzzle;
+   let finger;
+   back.addEventListener('pointerdown',e=>{if(e.isPrimary&&e.pointerType==='touch')finger=e.pointerId});
+   back.addEventListener('pointercancel',()=>finger=null);
+   back.addEventListener('pointerup',e=>{
+    if(e.pointerId!==finger)return;finger=null;
+    if(back.contains(document.elementFromPoint(e.clientX,e.clientY)))returnFromPuzzle();
+   });`);
   res.end(js.replace("progress();save();go('overview');","window.qa={D,state,levels,campaignKey,recordCampaignResult,openGame,frames};progress();save();go('overview');"));
  }else res.end(await fs.readFile(file))}catch{res.statusCode=404;res.end('not found')}});
 const wait=async(page,id)=>page.locator(id).waitFor({state:'visible',timeout:60000});
@@ -25,7 +33,7 @@ async function main(){
  await ctx.addInitScript(({key,fixture})=>{if(window===top)localStorage.setItem(key,JSON.stringify(fixture))},{key,fixture});
  const page=await ctx.newPage();page.on('pageerror',e=>console.error('pageerror',e.message));
  const c=await ctx.newCDPSession(page);await c.send('Performance.enable');
- const t=performance.now();await page.goto(url);await wait(page,'#overview');
+ const t=performance.now();page.on('console',msg=>{if(msg.type()==='error')console.log(msg.text().slice(0,120))});await page.goto(url);await page.locator('#overview').waitFor({timeout:15000});
  const ready=Math.round(performance.now()-t);
  return {page,ctx,c,ready};
  }
@@ -39,6 +47,18 @@ async function main(){
   log[k]=[m('JSHeapUsedSize'),h.backingStorageSize,m('Nodes'),m('Frames')];
  }
  await sample('start');
+ if(process.argv[2]==='map'){
+ await page.click('#menuDex');await page.click('#dexLayers [data-layer="white"]');
+ const map=page.locator('.continuous-white-map');
+ await map.locator('path[aria-label^="京都府"]').first().press('Enter');
+ const city=map.locator('g:nth-child(2) path[aria-label="京都市"]').first();
+ const north=map.locator('g:nth-child(3) path[aria-label="北区"]').first();
+ await city.waitFor({state:'attached'});
+ if(!await north.isVisible()&&await city.isVisible())await city.press('Enter');
+ await north.waitFor({state:'visible'});
+ await sample('map');console.log('MEASURE '+JSON.stringify(log));await ctx.close();return;
+ }
+ 
  await page.evaluate(()=>{
  const {D,state,levels,campaignKey,recordCampaignResult}=qa;
  state.campaign.unlocks=levels.map(l=>campaignKey(l,'easy'));
@@ -70,8 +90,8 @@ async function main(){
  console.log('TOUCH '+JSON.stringify([v,delay,await m.evaluate(()=>[!document.querySelector('#home').hidden,ev])]));
  await ctx.close();
  }
- if(process.argv[2]==='touch'){for(const v of ['old','new'])for(const delay of [0,100,450,0,0])await touch(v,delay)}
- else for(let i=0;i<5;i++)for(const v of (i%2?['bytes','eager','new','old']:['old','new','eager','bytes']))await memory(v,i);
+ if(process.argv[2]==='touch'){for(const v of ['tap'])for(const delay of [0,100,450,0,0,450,450])await touch(v,delay)}
+ else for(let i=0;i<5;i++)for(const v of (i%2?['eager','new','old']:['old','new','eager']))await memory(v,i);
  }finally{await browser.close()}
 }
 main().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server.close());
