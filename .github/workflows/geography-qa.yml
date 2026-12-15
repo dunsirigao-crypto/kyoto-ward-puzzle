@@ -14,7 +14,7 @@ jobs:
         with:
           node-version: '22'
       - name: Data integrity
-        run: node tools/pack-base.cjs && node tools/qa-national.cjs && node tools/qa-parity.cjs
+        run: node tools/pack-base.cjs && node tools/qa-national.cjs && node tools/qa-parity.cjs && node tools/qa-expert.cjs
       - name: Browser dependency
         run: npm install --no-save --no-package-lock playwright@1.51.1
       - name: Install Chromium
@@ -22,7 +22,7 @@ jobs:
       - name: W1 regression
         run: node tools/qa-w1.cjs
       - name: Extended browser QA and performance
-        if: success()
+        if: always()
         run: |
           node tools/qa-browser.cjs
           BASELINE=1 node tools/qa-1017.cjs

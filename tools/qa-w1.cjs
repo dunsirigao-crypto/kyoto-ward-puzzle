@@ -29,7 +29,17 @@ async function puzzles(page){
    console.log('FAIL',await page.evaluate(id=>{const f=qa.frames.get(id),d=f?.contentDocument;return [id,!!f,d?.readyState,d?.body?.innerText.slice(0,210),d?.scripts.length,d?.querySelectorAll('.piece').length,typeof f?.contentWindow?.reset]},id));throw e});
   const iframe=page.locator('#frames iframe:not([hidden])');
   const f=await (await iframe.elementHandle()).contentFrame();
-  assert.equal(await f.locator('#tray .piece').count(),n,id);
+  const tray=await f.evaluate(()=>{
+   const seen=[],next=document.querySelector('#page-next');
+   for(let i=0;i<30;i++){
+    seen.push(...Array.from(document.querySelectorAll('#tray .piece'),b=>Number(b.dataset.piece)));
+    if(!next||next.disabled)break;
+    next.click();
+   }
+   for(let i=0;i<30&&next&&!document.querySelector('#page-prev').disabled;i++)document.querySelector('#page-prev').click();
+   return seen.sort((a,b)=>a-b);
+  });
+  assert.deepEqual(tray,Array.from({length:n},(_,i)=>i),id);
   const ms=Math.round(performance.now()-t);worst=Math.max(worst,ms);
   if(expert){
    const result=await f.evaluate(()=>{
@@ -127,7 +137,16 @@ async function main(){
   const page=await ctx.newPage();page.on('pageerror',e=>{console.error(e.message);errors.push(e.message)});
   await page.goto(url);await wait(page,'#overview');return page;
  }
- const page=await open();await puzzles(page);await page.reload();await wait(page,'#overview');await checks(page);await page.context().close();
+ const page=await open();await checks(page);await puzzles(page);await page.context().close();
+ const lab=await browser.newPage();
+ lab.on('pageerror',e=>errors.push(e.message));
+ await lab.setContent(await require('./outline-lab.cjs')());
+ assert.equal(await lab.locator('select#a option').count(),1741);
+ const labShape=lab.locator('svg path').last(),start=await labShape.boundingBox();
+ assert(start.width>0&&start.height>0);await lab.locator('svg').press('ArrowRight');
+ assert((await labShape.boundingBox()).x>start.x);await lab.click('#reset');
+ assert(Math.abs((await labShape.boundingBox()).x-start.x)<0.1);
+ await lab.click('#pick');await lab.close();console.log('outline lab OK');
  const m=await open(true);await m.tap('#menuPuzzle');await wait(m,'#home');
  await m.locator('.game-card:not(.campaign-locked) .campaign-card-main').first().tap();
  await m.frameLocator('#frames iframe:not([hidden])').locator('#tray .piece').first().tap();
