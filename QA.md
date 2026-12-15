@@ -24,3 +24,7 @@
 - 市区町村と行政区の簡略化精度差は現行どおり。区形状の生データは2026-01-01、国土数値情報由来のGeolonia japanese-admins、固定コミット 1e7e3f4d9979894d4653357d6326f462beeb1d81。球面ランベルト正積方位図法（35°N,137°E）・小数2桁投影座標に変換、SVG閉路・外接矩形生成。元データ由来の複数ポリゴンを維持し、丸めで退化した閉路は除外。
 - 出典: https://github.com/geolonia/japanese-admins/tree/1e7e3f4d9979894d4653357d6326f462beeb1d81 （README のデータ利用条件 CC BY 4.0互換）／ https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html ／ https://nlftp.mlit.go.jp/ksj/other/agreement_01.html
 - 再現手順: リポジトリをローカルに取得し、Node.js 22以上で `node tools/qa-national.cjs`。本コマンドの全体一括実行は今回の環境では未実施（ネットワーク制限・コネクタの1回あたり呼び出し上限）。
+
+## v0.76 追加検証
+
+図鑑の表示専用処理 15項目（お気に入り、2層分離、同順位、昇順降順、未発見除外、0人口、欠損、符号付き増減、参考面積の除外、模擬DOM・詳細遷移）。実ブラウザ未確認。ランキング・統計は発見済みのみ、2025年10月1日の比較可能な公表統計を使う。
