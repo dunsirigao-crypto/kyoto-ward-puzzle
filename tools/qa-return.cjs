@@ -93,7 +93,9 @@ async function main(){
   }
  });
  await back.tap();await wait(m,'#home');
+ if(!await m.isVisible('#gameSort'))await m.click('#homeFilterToggle');
  await m.selectOption('#gameSort','added');await m.fill('#homeQuery','市');
+ if(await m.isVisible('#homeFilterToggle'))await m.click('#homeFilterToggle');
  const card=m.locator('.game-card:not(.campaign-locked) .campaign-card-main:visible').last();
  await card.evaluate(b=>b.scrollIntoView({block:'center'}));
  const snapshot=()=>m.evaluate(()=>[scrollY,...['homeQuery','gameSort','homeRegion','homeLevel'].map(i=>document.getElementById(i).value)]);
