@@ -1,0 +1,26 @@
+name: Isolated geography QA W1
+on:
+  push:
+    branches: [dev/w1-1017-ci]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Data integrity
+        run: node tools/pack-base.cjs && node tools/qa-national.cjs && node tools/qa-parity.cjs
+      - name: Browser dependency
+        run: npm install --no-save --no-package-lock playwright@1.51.1
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Extended browser QA and performance
+        run: |
+          node tools/qa-browser.cjs
+          BASELINE=1 node tools/qa-1017.cjs
+          node tools/qa-1017.cjs
