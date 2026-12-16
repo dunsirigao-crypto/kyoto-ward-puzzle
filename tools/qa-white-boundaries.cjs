@@ -38,7 +38,12 @@ async function main(){
   if(!process.env.BASELINE){await page.evaluate(()=>document.documentElement.dataset.theme='dark');assert.equal(await map.locator('.white-boundary-city[data-code="26100"]').evaluate(p=>getComputedStyle(p).stroke),'rgb(164, 176, 165)');await page.evaluate(()=>delete document.documentElement.dataset.theme);}
   const b=await map.boundingBox();await page.mouse.move(b.x+b.width/2,b.y+b.height/2);
   await page.evaluate(()=>{window.__frames=[];let prev;function f(t){if(prev!==undefined)__frames.push(t-prev);prev=t;if(__frames.length<60)requestAnimationFrame(f)}requestAnimationFrame(f)});
-  for(let i=0;i<12;i++){await page.mouse.wheel(0,i%2?60:-60);await page.waitForTimeout(60)}
+  if(mobile&&engine==='webkit'){
+   const before=await map.getAttribute('viewBox');
+   await page.getByRole('button',{name:'拡大',exact:true}).tap();
+   await page.waitForFunction(v=>document.querySelector('.continuous-white-map').getAttribute('viewBox')!==v,before);
+   for(let i=0;i<3;i++){await page.getByRole('button',{name:'縮小',exact:true}).tap();await page.waitForTimeout(60);await page.getByRole('button',{name:'拡大',exact:true}).tap();await page.waitForTimeout(60)}
+  }else for(let i=0;i<12;i++){await page.mouse.wheel(0,i%2?60:-60);await page.waitForTimeout(60)}
   await page.waitForFunction(()=>window.__frames.length>=60);
   const times=await page.evaluate(()=>window.__frames.slice().sort((a,b)=>a-b));console.log(engine,mobile?'mobile':'desktop',JSON.stringify({cities:metrics.cities,prefs:metrics.prefs,municipal:metrics.municipal,frameP95:times[56],frameMax:times.at(-1)}));
   await page.getByRole('button',{name:'全国表示に戻す'}).click();await page.waitForFunction(()=>document.querySelectorAll('.white-boundary').length===0);assert.equal(await map.locator(':scope > g:first-child > path').count(),47);
