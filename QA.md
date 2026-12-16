@@ -1,5 +1,14 @@
 # 全国版品質確認｜2026-12-16
 
+## v0.80 統合検証（2026-12-16）
+
+対象: 240a134c546bbce72d6a002045c332714a6c527d（製品コード）、cf5caa8f19796cbc1a8ae39184afd13c39412645（製品コード同一、試験のみ補正）。
+
+- [統合QA 49688893003](https://github.com/dunsirigao-crypto/kyoto-ward-puzzle/actions/runs/49688893003): 全国67作品・1,912地域整合性合格、Chromium白地図・中央復帰合格、WebKit中央復帰合格。両エンジンで0/100/450msの即時復帰各3/3、遅延クリック遮断、絞り込み、非表示時復元、地域変更、次の地域、上下端、ガチャ復帰、選択状態と保存記録を確認。WebKitの白地図は基準版・候補版ともタップ成功後にモバイルエミュレーションで非対応のmouse.wheelを呼び失敗。
+- [追加QA 49689258645](https://github.com/dunsirigao-crypto/kyoto-ward-puzzle/actions/runs/49689258645): WebKitでモバイルの実際の拡大縮小ボタンを用い、基準v0.78と候補v0.80をPC/スマホ相当で比較し全項目成功。境界線の重なり順、線幅、非操作性、詳細表示、着色、保存、全国表示への復帰を確認。Chromiumの京都拡大時は市町村92＋上位境界11要素、フレーム間隔p95 16.7ms（基準PC16.7/モバイル16.8ms）。WebKit追加試験のp95はPC43→55ms、モバイル27→32ms。試行数が少なく環境差・ばらつきがあり、性能悪化なしとは断定しない。実機Safari・視覚の本人評価は未確認。
+- 再現: Node.js 22以上で `node tools/qa-national.cjs`。Playwright 1.51.1と各ブラウザ導入後、`ENGINE=chromium node tools/qa-return-v079.cjs`、`ENGINE=webkit node tools/qa-return-v079.cjs`、同様に `tools/qa-white-boundaries.cjs`。白地図の基準比較は `BASELINE=1` を付ける。旧版の実装は保護。隔離ワークフローはmainに含めない。
+
+
 ## v0.78 最終修正｜DIR-1017-W01-002（2026-12-16）
 
 対象はドラフトPR #1。基準は修正前の417945d6161984274d7ac4be559fba8ad416dbd9。検証用ワークフローは dev/w1-078-return-ci のみ。製品の保存や本番配信には触れず、ローカルHTTPと合成記録で試験した。
