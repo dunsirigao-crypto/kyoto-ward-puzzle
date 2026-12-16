@@ -1,0 +1,29 @@
+name: M03 release candidate QA
+on:
+  push:
+    branches: [dev/1017-v084-m03-release]
+permissions:
+  contents: read
+jobs:
+  regression:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tools/qa-national.cjs
+      - run: node --check dex/v084-app.js && node --check dex/m03/m03-detail.js
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - if: matrix.engine == 'chromium'
+        run: npx playwright install chromium --only-shell
+      - if: matrix.engine == 'webkit'
+        run: npx playwright install --with-deps webkit
+      - run: ENGINE=${{ matrix.engine }} node tools/qa-m03-release.cjs
+      - if: matrix.engine == 'chromium'
+        run: node tools/qa-1017.cjs
