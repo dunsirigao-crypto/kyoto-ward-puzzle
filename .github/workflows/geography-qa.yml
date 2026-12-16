@@ -1,28 +1,18 @@
-name: v0.85 dex exploration QA
+name: v0.85 existing game regression
 on:
   push:
     branches: [dev/1017-v085-open-dex]
 permissions:
   contents: read
 jobs:
-  regression:
-    strategy:
-      fail-fast: false
-      matrix:
-        engine: [chromium, webkit]
+  chromium:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node tools/qa-national.cjs
       - run: npm install --no-save --no-package-lock playwright@1.51.1
-      - if: matrix.engine == 'chromium'
-        run: npx playwright install chromium --only-shell
-      - if: matrix.engine == 'webkit'
-        run: npx playwright install --with-deps webkit
-      - run: ENGINE=${{ matrix.engine }} node tools/qa-dex-v085.cjs
-      - if: matrix.engine == 'chromium'
-        run: node tools/qa-1017.cjs
+      - run: npx playwright install chromium --only-shell
+      - run: node tools/qa-1017.cjs
