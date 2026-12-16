@@ -185,3 +185,9 @@ ENGINE=webkit node tools/qa-w1.cjs
 - 詰め放題保存の模擬8項目成功：自由配置・物理姿勢・速度・履歴・選択・不正ID/数値除外・位置範囲・復元フラグ。物理演算や実機での配置/保存復元は未確認。
 - 初回隔離QAはubuntu-latest（26.04）とPlaywright 1.51.1の非互換でブラウザ導入失敗。Ubuntu 24.04に固定。次の試行はお気に入り解除後のDOM更新を待たないアサーションで停止。更新完了待ちにして最終実行成功。
 - 手動再現: Node.js 22以上、`node tools/qa-national.cjs`。ブラウザ試験は任意で `npm install --no-save --no-package-lock playwright@1.51.1`、対応OSで `npx playwright install chromium`、`node tools/qa-browser.cjs`。実データの個人保存は使わず、合成記録のみ。CIは隔離ブランチに限定。
+
+## 地理石積み v0.9 — 2026-12-17
+
+2026-12-17 M04-01 地理石積み v0.9：スマホ回転連打の拡大を抑止。viewport・touch-action・複数指/ Safari gestureイベント抑止を追加。操作領域のスクロールを防ぎ、領域外の通常縦スクロールを保持。物理演算・47都道府県データ・本体v0.85は不変。
+
+Chromiumスマホ相当390×844：12連続タップで180°、拡大率1、操作ボタン上のスワイプでスクロールなし、ピンチで拡大率1、合成Safari gestureイベントの取消を確認。Node構文検査合格。iOS実機・実WebKit・公開環境確認は未完了。検証済みHTML blob 21aa4692a08e6b32dc07cd2ebb0eac445a66f186。
