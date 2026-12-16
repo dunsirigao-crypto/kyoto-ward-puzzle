@@ -1,0 +1,26 @@
+name: M04-01 v0.8 public verification
+on:
+  push:
+    branches: ['dev/1018-stack-v08-live-check']
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify deployed bytes
+        run: |
+          set -eu
+          url=https://dunsirigao-crypto.github.io/kyoto-ward-puzzle/stack/
+          for i in $(seq 1 12); do
+            if curl -fsSL "$url?qa=$i" -o /tmp/stack.html && cmp -s /tmp/stack.html stack/index.html; then
+              sha256sum /tmp/stack.html
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
+      - name: Browser smoke on public URL
+        run: |
+          npm install --no-save playwright@1.51.1
+          npx playwright install --with-deps chromium webkit
+          node tools/qa-stack-live.cjs
