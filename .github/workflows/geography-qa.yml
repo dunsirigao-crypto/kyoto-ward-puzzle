@@ -1,0 +1,19 @@
+name: White map city outline color QA
+on:
+  push:
+    branches: [dev/1017-v083-city-color]
+permissions:
+  contents: read
+jobs:
+  chromium:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tools/qa-national.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: npx playwright install chromium --only-shell
+      - run: node tools/qa-white-boundaries-v083.cjs
