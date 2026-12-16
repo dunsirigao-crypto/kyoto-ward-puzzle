@@ -1,7 +1,20 @@
 # 地理遊び｜最新引継ぎ
 
-更新: 2026-12-14 / 第5世代開発室（101.5）
-現在: Phase 5 / ゲーム v0.60
+更新: 2026-12-16 / 101.W1（DIR-1017-W01-002）
+現在: Phase 5・6 / 統合候補 v0.78。開発開始時点のmainはv0.77（647d92fd5b9884453b370cb34f49685c4a3f0d9b）。公開状況はmain・Pagesで再確認する。
+
+## 101.7・W2への引継ぎ
+
+- [ドラフトPR #1](https://github.com/dunsirigao-crypto/kyoto-ward-puzzle/pull/1) の61928a59でパズル復帰を修正。main未統合。検証専用 dev/w1-078-return-ci は統合対象外。公開判断は101.7が行う。
+- W2は QA.md 冒頭の qa-return.cjs を参照。各間隔で1回だけ復帰し、直下の操作が発火しないことを独立検証する。通常のマウス、キーボード、ガチャ復帰、検索・順序・スクロール位置とゲーム状態の維持も対象。
+- 重点実機項目はiPhone Safariのドラッグ直後のタップ、戻る位置に別ボタンが現れる場合、次の意図的なタップ、複数指・スクロール、保存復元。WebKitでの先行ドラッグはマウス入力。
+
+- 実装は dev/w1-1017-w01、検証専用の dev/w1-1017-ci はマージしない。CI専用ワークフローは製品ブランチに含めない。
+- 初期取得を軽くするため旧22作品の重複輪郭を参照に置き換え、gzipで配信。旧ファイルは保持。形状を必要時に復号し、図鑑一覧は先頭24件と表示域の上下480pxまでの輪郭を優先描画。IntersectionObserver非対応なら全件描画。統合後も旧版との比較にはv077-app.jsとv027-dataが必要。
+- リリース単位は index.html、v078-app.js、v078-base.bin の3点と既存の expansion-data。保存キー・攻略条件・地域ID・公開4機能は維持。比較室・平成の大合併は非公開を継続。
+- 図鑑では所属名に一致すれば従来の作品全体、個別名・よみにだけ一致すれば発見済みの該当地域に絞る。白地図の市域拡大と発見済み行政区の詳細から、発見済みの所属市へ移動できる。
+- 詰め放題は自由配置の判定範囲を縮小し、物理演算の探索用データを同じ反復内だけ再利用する。袋を空にすると揺らし回数も初期化。保存失敗の注意を表示。
+- W2では起動直後に図鑑を開く場合の待ち時間、北海道のピース操作、東京の別枠9町村、Safari実機でのタッチ・保存・復元、実形状での長時間積み上げを重点確認する。再現手順はQA.md参照。旧版の記述は当時の履歴として扱う。
 
 公開対象はパズル・図鑑・土地ガチャ・詰め放題の4つ。比較室と平成の大合併は一時非公開。
 
@@ -18,7 +31,7 @@
 
 - リポジトリ: https://github.com/dunsirigao-crypto/kyoto-ward-puzzle
 - 試遊版: https://dunsirigao-crypto.github.io/kyoto-ward-puzzle/dex/
-- v0.60実装: mainのdex/index.htmlとdex/v060-app.jsを参照。v0.59以前は旧版として保持。旧v0.36基準コミット: 2751667eee2976da39261fa0bc64a8f98a823680（2026-12-14 00:14 JST）
+- v0.78候補の参照先は下表のとおり。直前版v0.77のHTMLは上記基準コミットに保存。
 - 旧v0.36デプロイ成功: https://github.com/dunsirigao-crypto/kyoto-ward-puzzle/actions/runs/49126444565
 - v0.37で公開範囲を縮小。非公開機能のDOM・ロジックは保持。公開リポジトリのためアクセス制御や機密化ではなく通常UIでの提供停止。
 - 収録数: 67パズル・1912収集対象地域（都道府県別47都道府県、政令指定都市20作品）。全国収録完了（北方領土6村・所属未定地除外）。v0.59で宮城・秋田・福島119地域追加。v0.58で東北・関東7県302地域を追加。7府県259市町村追加。v0.56で追加7府県の統計結合完了、詰め放題は既存寸法条件を満たす地域を追加対象とする。兵庫・和歌山のExpertはv0.41で対応（実機未検証）。比較室・大合併は非公開。
@@ -28,8 +41,10 @@
 
 | パス | 用途 |
 | --- | --- |
-| dex/index.html | 最新画面・CSS・起動、v060-app.jsを読み込む |
-| dex/v060-app.js | 最新ゲーム・図鑑・攻略・比較・保存処理 |
+| dex/index.html | 画面・CSS・起動、v078-app.jsを読み込む |
+| dex/v078-app.js | ゲーム・図鑑・攻略・比較・保存処理 |
+| dex/v078-base.bin | 旧22作品の可逆圧縮版。tools/pack-base.cjs --write で再生成 |
+| dex/v077-app.js ほか旧版 | 保護対象 |
 | dex/v059-app.js | 旧版（保護対象） |
 | dex/expansion-data/national-v060-part-00.bin ～ part-08.bin | 25都道府県902地域のgzip圧縮統計・形状パック（順に連結して展開） |
 | dex/v058-app.js | 旧版（保護対象） |
@@ -59,7 +74,7 @@
 | dex/v041-app.js | 旧版（保護対象） |
 | dex/v040-app.js | 旧版（保護対象） |
 | dex/v039-app.js | 旧版（保護対象） |
-| dex/v027-data/part-00.txt ～ part-13.txt | 既存共通地理データ14分割。結合してJSON化、変更なし |
+| dex/v027-data/part-00.txt ～ part-13.txt | 圧縮版の生成元・旧版用。旧14ファイルは変更なし |
 | dex/expansion-data/shiga-pack.json | 滋賀県追加パック。entities・relationships・statistics・sources・game（既存エンジンHTML込み）・areaScale・report |
 | dex/expansion-data/{osaka,hyogo,nara,wakayama,gifu,mie,shizuoka}-geometry.json | 追加7府県。regionとgame、出典、GIS面積、縮尺、連結成分。delta5座標をunpackGeometryで復元 |
 | dex/v038-app.js、v037-app.js、v036-app.js、v034-app.js、v029-app.js、v027-app.js | 既存の旧スクリプト（保護対象） |

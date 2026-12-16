@@ -4,7 +4,7 @@ const root=path.resolve(__dirname,'..','dex');
 async function main(){
  const html=await fs.readFile(path.join(root,'index.html'),'utf8'),script=html.match(/<script src="\.\/(v\d+-app\.js)" defer>/)?.[1];assert(script,'script');
  const js=await fs.readFile(path.join(root,script),'utf8');new Function(js);
- const start=js.indexOf('const parts='),end=js.indexOf('const $=id=>document.getElementById');assert(start>=0&&end>start,'boot markers');
+ const start=js.indexOf('async function loadBase()'),end=js.indexOf('const $=id=>document.getElementById');assert(start>=0&&end>start,'boot markers');
  const fetchLocal=async p=>new Response(await fs.readFile(path.join(root,p)));
  const D=await new Function('fetch','return (async()=>{'+js.slice(start,end)+'\nreturn merged})()')(fetchLocal);
  const ids=D.entities.filter(e=>e.collectible).map(e=>e.id),known=new Set(ids),members=D.games.flatMap(g=>g.members);
